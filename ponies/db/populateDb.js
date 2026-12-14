@@ -2,7 +2,7 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import {MongoClient} from 'mongodb';
-import ScheduledEvent from '../models/scheduled_event.js';
+//import ScheduledEvent from '../models/scheduled_event.js';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
@@ -28,13 +28,16 @@ if( nodeEnv === 'prod' ) {
   rl.close(); // Crucial: Closes the stream so the CLI can exit
 }
 
-
+var packages = [];
+var eventDescriptions = [];
 var ponies = [];
 var accessories = [];
 var eventTypes = [];
 var scheduledEvents = [];
 var states = [];
 var cities = [];
+const nWithTilde = "\u00F1"; // ñ
+
 console.log(`nodeEnv:  ${nodeEnv}, pswd: ${process.env.MONGODB_PASSWORD_DEV}, db str:  ${process.env.MONGODB_DB_STR_DEV}`);
 const pswd = nodeEnv === 'dev' ? process.env.MONGODB_PASSWORD_DEV : process.env.MONGODB_PASSWORD;
 const dbStr = nodeEnv === 'dev' ? process.env.MONGODB_DB_STR_DEV : process.env.MONGODB_DB_STR;
@@ -49,9 +52,22 @@ async function main() {
     console.log("Debug: Should be connected?");
     console.log("hydrating DB...");
     const db = client.db(process.env.DB_NAME);
-/*
+
+    const packagesCollection = db.collection('eventspackages');
+    await createPackages(packagesCollection);
+    const eventDescriptionsCollection = db.collection('eventdescriptions');
+    await createEventDescriptions(eventDescriptionsCollection);
+
+    for(let i=0; i < eventDescriptions.length; i++) {
+      console.log( `Event Description ${i}:  ${eventDescriptions[i].content.toString()}`)
+    }
+    
     const eventTypesCollection = db.collection('eventtypes');
     await createEventTypes(eventTypesCollection);
+
+
+/*
+
     const poniesCollection = db.collection('ponies');
     await createPonies(poniesCollection);
     const accessoriesCollection = db.collection('ponyeventaccessories');
@@ -70,11 +86,151 @@ async function main() {
 
     //const ponyRolesCollection = db.collection('ponyroles');
     //await createPonyRoles(ponyRolesCollection);
-    const scheduledEventsCollection = db.collection('scheduledevents');
-    await insertScheduledEvent(scheduledEventsCollection);
+    //const scheduledEventsCollection = db.collection('scheduledevents');
+    //await insertScheduledEvent(scheduledEventsCollection);
     console.log("Debug: Closing MongoClient");
     client.close();
 }
+
+/* 0 - Birthday & Holiday, 1 - Wedding & Quince, 2 - Tiny Trotters Classics, 3 - Tiny Trotters Shorties   */
+
+/* 0 - Princess & Unicorn Dream Party, 1 - Cowboy / Cowgirl Roundup, 2 - Fairy Garden Tea Party, 3 - Barnyard Buddies / Petting Farm Party, 
+   4 - Fall Festival, Halloween, Winter Wonderland, 5 - Classic Birthday Party, 6 - Toddler / First Birthday / Petting Party, 7 - Photo Op / Holiday / Festival Party,
+   8 - Quince, 9 - Wedding & Engagement,  10 - Anniversaries, Vow Renewals & Milestone Birthdays, 11 - Garden and Derby */
+
+const packageDescriptions = [
+  ["Great to bring a bit of magic to your backyard", "Photo opportunities & incredible memories"],
+  ["For those who want to make a statement with an adorable escort", "Rings delivered by ponies", "Unforgettable photos", "Cocktail or reception greeter",
+    "First walk or grand entrance"],
+  ["Everyone's favorite fun-filled events for wide variety of themes and every season of the year"],
+  ["Our shorter events but still with all the fun!!"]
+];
+
+async function createPackages(collection) {
+  console.log(`Adding packages`);
+
+  await Promise.all([
+    packageCreate(collection, 0, "Birthday and Holiday", packageDescriptions[0], 3, 2, true, 750.00),
+    packageCreate(collection, 1, "Special Occasion", packageDescriptions[1], 3, 5, false, 950.00),
+    packageCreate(collection, 2, "Tiny Trotters Classics", packageDescriptions[2], 3, 3, false, 850.00),
+    packageCreate(collection, 3, "Tiny Trotters Shorties", packageDescriptions[3], 1, 3, false, 250.00),
+  ]);
+
+}
+
+async function packageCreate( collection, id, name, description, duration, freeAccessories, costumeIncluded, price ) {
+  const updatedPackage = await collection.findOneAndUpdate(
+      {id},
+      { $set: 
+          {
+              id,
+              name,
+              description,
+              duration,
+              freeAccessories,
+              costumeIncluded, 
+              price,
+          }
+        },
+      { upsert: true, returnDocument: 'after' }
+  );
+  packages[id] = updatedPackage;
+}
+
+async function createEventDescriptions(collection) {
+  console.log(`Adding event descriptions`);
+  await Promise.all([
+    eventDescriptionCreate(collection, 0, ["Two princesses are better than one--double your fun!", "Best for 3-7 year olds", "With slow sparkle walks & head-bows for photos, the Unicorn Pony makes every little guest feel like royalty", "Matching pastel Royal Escort Pony in flower garland accompanies the Unicorn on walks", "Very photo heavy"]),
+    eventDescriptionCreate(collection, 1, ["For kids who want to GO--less sparkle, more adventure:  kids can be real cowpokes for the day", "Best for 4-10 year olds", "Trail Boss Pony with Western tack and bandana leads everyone on the trail--all the vibes", "Ranch Hand Pony works the corral for petting and grooming at the cowboy-hat photo station"],),
+    eventDescriptionCreate(collection, 2, ["Best for toddlers, small backyards, low-key parties", "Calm, tiny, touchable Tea Party Host Pony in a flower crown & light tutu stands for brushing, flower-picking, & photos--magic without the chaos"],),
+    eventDescriptionCreate(collection, 3, ["Best for 1-4 year olds, first birthdays, mixed ages", "Ambassador Pony--anchor of the petting zone--stands for brushing while toddlers feed him hay", "Second pony is for petting & cuddling--great for parents who want zero pressures"],),
+    eventDescriptionCreate(collection, 4, ["Best for community events, HOAs, photo ops", "Photo Op Pony's job is to look cute in pumpkin pony, reindeer pony, spooky unicorn costume--we style, you shoot", "Pony takes breaks on a hay bale between sets"],),
+    eventDescriptionCreate(collection, 5, ["Leader Pony takes you 'round the yard the entire party", "While awaiting a walk with the Leader Pony, kids can brush, pet, feed, and take photos with the Wingman Pony holding down the cuddle station"],),
+    eventDescriptionCreate(collection, 6, ["This is where the two pony system shines", "Super low-key Wingman Pony is the star here--stands & soaks up toddler attention, loves brushing, petting, and gentle feeding", "Leader Pony is for lots of cuddles but also does very short, slow walks--always zero pressure on little ones"],),
+    eventDescriptionCreate(collection, 7, ["Wingman Pony is the Model wearing costume (pumpkin, reindeer, bunny, etc.) and posing for photos", "Leader Pony backs up Wingman for quick 1-minute or so walks or changes into the costume to give Leader a short break"],),
+    eventDescriptionCreate(collection, 8, ["Two gentlemen for your " + `Quincea${nWithTilde}era` + ": our pony Rooster for your magical moment, our pony Prince for your guests", "Rooster is El Charro de Honor for your " + `Quincea${nWithTilde}era's` + " grand entrance and photoshoot partner", 
+      "Rooster is fully styled--with flower crown, pastel tack, or charro-inspired--for the grand entrance, photos, waltz-area walk, dreamy barn/garden portraits, and special " + `Quincea${nWithTilde}era` + "-only walk",
+      "Prince is El Principe del Pueblo and holds down the party should Rooster need a rest", 
+      "Prince is also your 1) kids & tias interactive guest experience pony 2) 'Feliz 15' sign photo prop 3) brushing station 4) calming presence keeping little guests entertained"],),
+  
+    eventDescriptionCreate(collection, 9,   ["For lover stories that started with a pony phase", "Our ponies Prince and Rooster add a soft, editorial, unforgettable touch--pure romance and perfectly posed photos",
+      "White ponies, soft florals, editorial photos", "This is the time to shine for our pony (Photo Op) Prince as your wedding/engagement pony--bathed, braided, flower crown, draped veil or bow tie",
+      "Prince's only job is to stand beautifully for portraits, first look photos, flower girl/ring bearer photos, guest cocktail hour selfies, etc.",
+      "Our pony Rooster--the Gentlemen's Escort pony here--comes as pony Prince's companion and support", "If you want a little movement, Rooster is available for a styled, led walk with the bride, groom, or flower girl for photos",
+      "Most weddings, he's the second photo pony--individuals with the bride, then groom, or both together for that perfect fairytale backdrop"],),
+    eventDescriptionCreate(collection, 10,   ["Celebrate 10, 25, 50 years with the two boys who started it all for Tiny Trotters Pony Parties:  Prince for memories, Rooster for the little ones who are making new ones", "This event produces pure nostalgia, sweet and great for all ages", 
+      "Our pony Prince is the main attraction as the Anniversary Ambassador", 
+      "Greeting guests and posing for cross-generation family photos to bring you that 'remember when' sweetness, Prince is styled to match your colors/theme (gold for 50th, florals for vow renewal)",
+      "Guests can brush Prince, feed him, and take photos with him:  he's calm enough for grandparents and tiny enough for grandkids",
+      "Being Prince's partner who provides magical moments for the kids and grandkids to occupy them while the adults enjoy the party themselves, our pony Rooster is the event Storyteller leading them around and posing for photos"],),
+    eventDescriptionCreate(collection, 11,   ["Ideal when you want a little extra", "Play while you pay on race day", "Enjoy tea and treats", "Capture those big wins with tiny horses"],),
+  ]);
+}
+
+
+async function eventDescriptionCreate( collection, id, content ) {
+  const updatedEventDescription = await collection.findOneAndUpdate(
+      {id},
+      { $set: 
+          {
+              id,
+              content,
+          }
+        },
+      { upsert: true, returnDocument: 'after' }
+  );
+  eventDescriptions[id] = updatedEventDescription;
+}
+
+
+async function createEventTypes(collection) {
+  console.log(`Adding event types`);
+  await Promise.all([
+    eventTypeCreate(collection, 0, "Wedding", eventDescriptions[9], packages[1]._id, null, 'wedding.png'),
+    eventTypeCreate(collection, 1, "Anniversary", eventDescriptions[10], packages[1]._id, null, 'anniversary.jpg'),
+    eventTypeCreate(collection, 2, "Birthday", false, packages[0]._id, null, 'birthday.jpg'),
+    eventTypeCreate(collection, 3, `Quincea${nWithTilde}era`, eventDescriptions[8], packages[1]._id, null, 'quince.jpg'),
+    eventTypeCreate(collection, 4, "Garden Party", false, packages[2]._id, null, 'garden_party.jpg'),
+    eventTypeCreate(collection, 5, "Christmas", eventDescriptions[7], packages[0]._id, null, 'xmas.jpg'),
+    eventTypeCreate(collection, 6, "Easter", eventDescriptions[7], packages[0]._id, null, 'easter.jpg'),
+    eventTypeCreate(collection, 7, "July 4th", eventDescriptions[7], packages[0]._id, null, 'july_4th.jpg'),
+    eventTypeCreate(collection, 8, "St. Patricks", eventDescriptions[7], packages[0]._id, null, 'st_pats.jpg'),
+    eventTypeCreate(collection, 9, "Halloween", eventDescriptions[4], packages[0]._id, null, 'halloween.jpg'),
+    eventTypeCreate(collection, 10, "Graduation", false, packages[1]._id, null, 'graduation.png'),
+    eventTypeCreate(collection, 11, "Other", false, null, null, 'other_event.png'),
+    eventTypeCreate(collection, 12, "Photo Shoot", false, packages[3]._id, null, 'photo_shoot.jpg'),
+    eventTypeCreate(collection, 13, "Engagement", eventDescriptions[9], packages[1]._id, null, 'engagement.png'),
+    eventTypeCreate(collection, 14, "Vow Renewal", eventDescriptions[10], packages[1]._id, null, 'vow_renewal.jpg'),
+    eventTypeCreate(collection, 15, "Princess & Unicorn Dream Party", eventDescriptions[0], packages[2]._id, null, 'princess_unicorn.jpg'),
+    eventTypeCreate(collection, 16, "Cowboy/Cowgirl Roundup", eventDescriptions[1], packages[2]._id, null, 'roundup.jpg'),
+    eventTypeCreate(collection, 17, "Fairy Garden Tea Party", eventDescriptions[2], packages[2]._id, null, 'fairy_garden_tea_party.png'),
+    eventTypeCreate(collection, 18, "Barnyard Buddies/Petting Farm Party", eventDescriptions[3], packages[2]._id, null, 'barnyard_buddies.jpg'),
+    eventTypeCreate(collection, 19, "Fall Festival", eventDescriptions[4], packages[2]._id, null, 'fall_festival.png'),
+    eventTypeCreate(collection, 20, "Toddler/First Birthday/Petting Party", eventDescriptions[6], packages[2]._id, null, 'petting_party.jpg'),
+    eventTypeCreate(collection, 21, "Classic Birthday Party", eventDescriptions[5], packages[2]._id, null, 'classic_birthday.png'),
+    eventTypeCreate(collection, 22, "Garden and Derby", eventDescriptions[11], packages[2]._id, null, 'garden_and_derby.png'),
+  ]);
+}
+
+async function eventTypeCreate( collection, id, name, description, eventsPackage, price, image ) {
+    const updatedEventType = await collection.findOneAndUpdate(
+        {id},
+        { $set: 
+            {
+                id,
+                name,
+                description,
+                eventsPackage,
+                price,
+                image,
+            }
+         },
+        { upsert: true, returnDocument: 'after' }
+    );
+}
+
+
+
 
 /*
 async function createPonyRoles(collection) {
@@ -195,40 +351,6 @@ async function userCreate( collection, _id, start, end, timeZone, type, streetAd
 }
 
 
-async function createEventTypes(collection) {
-  console.log(`Adding event types`);
-  const nWithTilde = "\u00F1"; // ñ
-  await Promise.all([
-    eventTypeCreate(collection, 0, "Wedding", null),
-    eventTypeCreate(collection, 1, "Anniversary", null),
-    eventTypeCreate(collection, 2, "Birthday", null),
-    eventTypeCreate(collection, 3, `Quincea${nWithTilde}era`, null),
-    eventTypeCreate(collection, 4, "Garden Party", null),
-    eventTypeCreate(collection, 5, "Christmas", null),
-    eventTypeCreate(collection, 6, "Easter", null),
-    eventTypeCreate(collection, 7, "July 4th", null),
-    eventTypeCreate(collection, 8, "St. Patricks", null),
-    eventTypeCreate(collection, 9, "Halloween", null),
-    eventTypeCreate(collection, 10, "Graduation", null),
-    eventTypeCreate(collection, 11, "Other", null),
-    eventTypeCreate(collection, 12, "Photo Shoot", null),
-    eventTypeCreate(collection, 13, "Pony Ride (65 lbs limit)", null),
-  ]);
-}
-
-async function eventTypeCreate( collection, id, name, image ) {
-    const updatedEventType = await collection.findOneAndUpdate(
-        {id},
-        { $set: 
-            {
-                id,
-                name,
-                image,
-            }
-         },
-        { upsert: true, returnDocument: 'after' }
-    );
-}
 
 async function createPonies(collection) {
   console.log(`Adding ponies`);

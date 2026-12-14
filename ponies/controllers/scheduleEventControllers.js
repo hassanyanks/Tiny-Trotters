@@ -9,10 +9,6 @@ import { getPoniesData, formatTime, fullAddress, getDetails, redisFetchEvent } f
 import redisClient from "../bin/redis.js";
 import 'dotenv/config';
 
-export const scheduleAnEvent = async(req, res, next) => {
-
-};
-
 export const eventScheduleGet = async(req, res, next) => {
   try {    
     const [eventTypes, accessories, ponies] = await Promise.all([

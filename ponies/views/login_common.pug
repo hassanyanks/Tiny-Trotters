@@ -7,9 +7,9 @@ block scripts
 block append content
 
     if error
-      p(style="color: red; font-size: 24px;") #{error}
+      p.msg #{error}
     else if message 
-      p(style="color: red; font-size: 24px;") #{message}
+      p.msg #{message}
 
     section.login-container
         //- url is either '/login' or '/signup'; template is shared
@@ -20,4 +20,4 @@ block append content
                 span.toggle-password Show
             div.button-div
                 button.submit-button(type="submit") Submit
-    hr(style="width: 25%")
+    hr.hr-25

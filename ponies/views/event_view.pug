@@ -1,0 +1,29 @@
+extends layout 
+
+block content
+    div.events-container
+        div.event-item
+
+            div.descrip-div
+                h1.standard-underline= name
+                if description.length
+                    ul
+                        each line in description
+                            li= line
+            div
+                img(src=`/images/${image}` alt=name)
+
+            div
+                if duration != null
+                    - const hrsStr = Number(duration) > 1 ? 'hours' : 'hour'
+                    h2 Duration: #{duration} #{hrsStr}
+
+                if freeAccessories != null
+                    h2 Free Accessories: #{freeAccessories}
+
+                if price != null
+                    h2 Price: $#{Number(price).toFixed(2)}
+
+                div.buttons-container
+                    button#schedule-item-submit.submit-button(type="submit")
+                        span Schedule

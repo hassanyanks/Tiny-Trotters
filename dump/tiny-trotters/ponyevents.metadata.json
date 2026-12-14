@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"7dc83bb042554f0f8fe5922732b28df5","collectionName":"ponyevents","type":"collection"}

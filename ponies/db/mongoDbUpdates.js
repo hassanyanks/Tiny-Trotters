@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import {MongoClient} from 'mongodb';
 import User from '../models/user.js';
+import EventCategory from '../models/events_package.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
@@ -99,20 +100,57 @@ async function setPrices(collection) {
 
 }
 
+async function createEventTypes(collection) {
+  console.log(`Adding event types`);
+  const nWithTilde = "\u00F1"; // ñ
+  await Promise.all([
+    eventTypeCreate(collection, 0, "Wedding", null),
+    eventTypeCreate(collection, 1, "Anniversary", null),
+    eventTypeCreate(collection, 2, "Birthday", null),
+    eventTypeCreate(collection, 3, `Quincea${nWithTilde}era`, null),
+    eventTypeCreate(collection, 4, "Garden Party", null),
+    eventTypeCreate(collection, 5, "Christmas", null),
+    eventTypeCreate(collection, 6, "Easter", null),
+    eventTypeCreate(collection, 7, "July 4th", null),
+    eventTypeCreate(collection, 8, "St. Patricks", null),
+    eventTypeCreate(collection, 9, "Halloween", null),
+    eventTypeCreate(collection, 10, "Graduation", null),
+    eventTypeCreate(collection, 11, "Other", null),
+    eventTypeCreate(collection, 12, "Photo Shoot", null),
+    eventTypeCreate(collection, 13, "Pony Ride (65 lbs limit)", null),
+  ]);
+}
+
+async function eventTypeCreate( collection, id, name, image ) {
+    const updatedEventType = await collection.findOneAndUpdate(
+        {id},
+        { $set: 
+            {
+                id,
+                name,
+                image,
+            }
+         },
+        { upsert: true, returnDocument: 'after' }
+    );
+}
+
 async function main(mongoURL) {
     try {
         const client = new MongoClient(mongoURL);
         await client.connect();
         const db = client.db(process.env.DB_NAME);
         const eventCategoriesCollection = db.collection('eventcategories');
-        const eventPricesCollection = db.collection('eventprices');
         const eventTypesCollection = db.collection('eventtypes');
-        await setPrices(collection); 
+        //create event categories and prices
+        //set category in existing event type
+        //adding new event types with categories
     } catch(error) {
         console.error('Error in main:', error.message);
     } finally {
         process.exit(0);
   }
+
 
 /*
     const client = new MongoClient(mongoDB);

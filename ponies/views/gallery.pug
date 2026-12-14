@@ -2,7 +2,7 @@ extends layout
 
 block content
     if pictures.length 
-        div.resources-container 
+        div.gallery-container 
             each picture in pictures
                 div.resource-container#gallery 
                     img(src="/images/" + picture .image)

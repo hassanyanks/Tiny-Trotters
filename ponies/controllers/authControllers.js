@@ -104,10 +104,14 @@ export const loginPost = (req, res, next) => {
             
             req.session.userid = user._id;
             req.session.userRole = user.role;
+            req.session.isAuthenticated = true;
             
             // 4. Pure SSR Redirect
             // The browser sees this status and automatically updates the URL to /index
-            return res.status(303).redirect('/index');
+            req.session.save( (err) => {
+                if(err) return next(err);
+                return res.status(303).redirect('/index');
+            })
         });
     })(req, res, next);
 };

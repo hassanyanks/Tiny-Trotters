@@ -10,7 +10,7 @@ import { RedisStore } from 'connect-redis';
 import { EventEmitter } from 'events';
 import indexRouter from './routes/indexRoutes.js';
 import ponyRouter from './routes/ponyRoutes.js';
-import servicesRouter from './routes/servicesRoutes.js';
+import servicesAndProductsRouter from './routes/servicesRoutes.js';
 import galleryRouter from './routes/galleryRoutes.js';
 import scheduleEventRouter from './routes/scheduleEventRoutes.js';
 import waiverRouter from './routes/waiverRoutes.js'
@@ -57,8 +57,9 @@ app.use(session({
 */
 
 app.use(logger('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true, limit: '3mb' }));
+app.use(express.json({limit: '3mb'}));
+
 //app.use(cookieParser());
 
 export function initSessions(redisClient) {
@@ -89,10 +90,25 @@ export function initSessions(redisClient) {
     next();
   });
 
+    // app.js / server.js
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+    // Expose login state globally to all SSR templates
+  app.use((req, res, next) => {
+      // res.locals makes variables automatically available to your views (EJS, Pug, Handlebars)
+      res.locals.isAuthenticated = req.isAuthenticated();
+      res.locals.currentUser = req.user || null; 
+      console.log(`res locals isAuthenticated is ${res.locals.isAuthenticated}`);
+      next();
+  });
+
   app.use('/', indexRouter);
   app.use('/index', indexRouter);
   app.use('/ponies', ponyRouter);
-  app.use('/services', servicesRouter);
+  app.use('/', servicesAndProductsRouter);
+  app.use('/events/view', servicesAndProductsRouter);
+  app.use('/event-view', servicesAndProductsRouter);
   app.use('/gallery', galleryRouter);
   app.use('/', scheduleEventRouter);
   app.use('/schedule-event', scheduleEventRouter);
@@ -120,18 +136,6 @@ export function initSessions(redisClient) {
   app.use((req, res, next) => {
     res.locals.citiesServed = req.session.citiesServed;
     next();
-  });
-
-    // app.js / server.js
-  app.use(passport.initialize());
-  app.use(passport.session());
-
-    // Expose login state globally to all SSR templates
-  app.use((req, res, next) => {
-      // res.locals makes variables automatically available to your views (EJS, Pug, Handlebars)
-      res.locals.isAuthenticated = req.isAuthenticated();
-      res.locals.currentUser = req.user || null; 
-      next();
   });
 
   // catch 404 and forward to error handler

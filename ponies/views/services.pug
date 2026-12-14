@@ -1,22 +1,72 @@
 extends layout 
 
+block scripts 
+    script(src="/javascripts/servicesListeners.js", type="module")
+
 block content
     div.resources-container 
-        if eventTypes && eventTypes.length > 0
-                div.resource-container
-                    h2.standard-underline Event Types & Services
-                    ul.centered-list
-                        each eventType in eventTypes
-                            li  #{eventType.name}
+
+        if eventsPackages && eventsPackages.length > 0
+            nav.resource-container
+                h2.standard-underline Featured Packages
+                ul.centered-list
+                    each package in eventsPackages
+                        - const packageId = package.id
+                        - const packageEvents = eventTypes.filter(event => event.eventsPackage && packageId.includes(event.eventsPackage._id.toString()))
+                        li.packages-li 
+                            button.package-button.menu-item(interestfor=packageId popovertarget=packageId popovertargetaction="show") 
+                                span #{package.name} 
+                                span.package-span &rsaquo;
+
+                            div.submenu-popover(id=packageId, popover)
+                            
+                                //- Button holds the data safely in a data-* attribute
+                                if packageEvents.length > 1
+                                    button(
+                                        type="button"
+                                        id=`view-all-events-btn-${package.name}`
+                                        data-events=JSON.stringify(packageEvents)
+                                    ) View All
+
+                                    //- Hidden form using the standard HTML `hidden` attribute instead of inline style
+                                    form(action="/events/view" method="POST" hidden id=`events-form-${package.name}`)
+                                        input(
+                                            type="hidden" 
+                                            name="payload"
+                                            id=`events-payload-${package.name}`
+                                        )
+
+                                each event in packageEvents
+                                    //- const params = `name=${event.name}&price=${event.price}&image=${event.image}&descr=${event.description}`
+                                    //- const pkgParams = `&pkgDescr=${event.eventsPackage.description}&freeAcc=${event.eventsPackage.freeAccessories}&pkgPrice=${event.eventsPackage.price}`;
+
+                                    button(
+                                        type="button"
+                                        id=`view-event-btn-${event.name}`
+                                        data-event=JSON.stringify(event)
+                                    ) #{event.name}
+
+                                    form(action="/event-view", method='POST' hidden id=`event-form-${event.name}`)
+                                        input(
+                                            type="hidden"
+                                            name="payload"
+                                            id=`event-payload-${event.name}`
+                                        )
+
         if accessories && accessories.length > 0
             div.resource-container  
                 h2.standard-underline Pony Accessories
                 ul.centered-list
                     each accessory in accessories
-                        li  #{accessory.name}
+                        li #{accessory.name}
+                        
         div.resource-container  
-            h2.standard-underline Other  
+            h2.standard-underline Discounts  
             ul.centered-list 
-                li Discounts
+                li 10%
                     ul
-                        li Active Military/Veteran: 10%
+                        li Active Military/Veteran
+                        li First Responder/Law Enforcement
+                li 20%
+                    ul
+                        li Community Outreach/Church

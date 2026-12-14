@@ -1,0 +1,34 @@
+extends layout 
+
+block content
+    if payload 
+        div.events-container
+            each item in payload
+                div.event-item.events-item
+                    - const pkg = item.eventsPackage || {}
+                    - const rawPrice = item.price ?? (pkg.price?.$numberDecimal ?? pkg.price)
+                    - const description = item.description ? item.description.content :  pkg.description
+                    - const rawDuration = item.duration ?? (pkg.duration?.$numberDecimal ?? pkg.duration)
+                    - const freeAccessories = item.freeAccessories ?? pkg.freeAccessories
+
+                    div.descrip-div
+                        h1.standard-underline= item.name
+                        if description.length
+                            ul
+                                each line in description
+                                    li= line
+
+                    div
+                        img(src=`/images/${item.image}` alt=item.name)
+
+                    div
+                        if rawDuration != null
+                            - const hrsStr = Number(rawDuration) > 1 ? 'hours' : 'hour'
+                            h2 Duration: #{rawDuration} #{hrsStr}
+                        if freeAccessories != null
+                            h2 Free Accessories: #{freeAccessories}
+                        if rawPrice != null
+                            h2 Price: $#{Number(rawPrice).toFixed(2)}
+                        div.buttons-container
+                            button#schedule-item-submit.submit-button(type="submit")
+                                a(href="/schedule-event") Schedule

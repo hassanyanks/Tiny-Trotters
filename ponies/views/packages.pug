@@ -2,21 +2,67 @@ extends layout
 
 block content
     div.resources-container 
-        if eventTypes && eventTypes.length > 0
-                div.resource-container
-                    h2.standard-underline Event Types & Services
-                    ul.centered-list
-                        each eventType in eventTypes
-                            li  #{eventType.name}
-        if accessories && accessories.length > 0
-            div.resource-container  
-                h2.standard-underline Pony Accessories
-                ul.centered-list
-                    each accessory in accessories
-                        li  #{accessory.name}
-        div.resource-container  
-            h2.standard-underline Other  
+        div.resource-container.package-container-parent 
+            h2.package-title BIRTHDAY AND HOLIDAY
+            h3.package-price STARTING AT $750
+            h3 Duration:  3 hours
+            hr.package-hr
+            br
+            //div.resource-container.package-container  
             ul.centered-list 
-                li Discounts
-                    ul
-                        li Active Military/Veteran: 10%
+                li Bring a bit of magic to your backyard
+                li Photo opportunities & incredible memories 
+                li 2 accessories included OR a full costume
+            hr.package-hr
+            br
+            div.resource-container.package-container  
+                ul.centered-list  
+                    li 4th of July
+                    li Birthday/Milestone Birthday
+                    li Christmas
+                    li Easter
+                    li Halloween
+                    li St. Patrick's
+
+        div.resource-container.package-container-parent  
+            h2.package-title SPECIAL OCCASION
+            h3.package-price STARTING AT $950
+            h3 Duration:  3 hours
+            hr.package-hr
+            br
+            div.resource-container.package-container  
+                ul.centered-list 
+                    li.package-item Make a statement with an adorable escort
+                    li Rings delivered by ponies 
+                    li Unforgettable photos 
+                    li Cocktail or reception greeter 
+                    li First walk or grand entrance 
+                    li 5 accessories included
+            div.resource-container.package-container  
+                ul.centered-list  
+                    li Anniversary
+                    li Engagement
+                    li Graduation
+                    li  Quinceañera
+                    li Vow Renewal
+                    li Wedding
+
+        div.resource-container  
+            h2.package-title GARDEN AND DERBY 
+            h3.package-price STARTING AT $850
+            h3 Duration:  3 hours
+            hr.package-hr
+            br
+            ul.centered-list 
+                li Ideal when you want a little extra
+                li Play while you pay on race day 
+                li Enjoy tea and treats 
+                li Capture those big wins with tiny horses 
+                li 3 accessories included
+
+        div.resource-container  
+            h2.package-title PHOTO SHOOT 
+            h3.package-price $450
+            h3 Duration:  1 hour
+            hr.package-hr
+
