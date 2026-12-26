@@ -5,23 +5,24 @@ html
     link(rel='stylesheet', href='/stylesheets/style.css')
     block scripts 
   body
-    div.page-container
-      header.navbar 
-        div.nav-left.nav-side
-          a(href='/index'): img(src="/images/tiny_trotters_home.png" alt="Home")
-        div.nav-center
-          h1.standard-underline Tiny Trotters Pony Parties
-          h2 Miniature Horses for Hire
-          h5.standard-underline Serving #{citiesServed}
-        div.nav-right.nav-side
-          a(href='/index') Home
-          if isAuthenticated
-            form(action="/logout" method="POST")
-              button.submit-button Log Out
-          else
-            form(action="/login" method="GET")
-              button.submit-button Log In
-      hr.layout-hr
+    header.navbar 
+      div.nav-left.nav-side
+        a(href='/index'): img#logo(src="/images/tiny_trotters_home.png" alt="Home")
+        img.nav-flower(src="/images/single_flower_no_bg.png" alt="Home")
+      div.nav-center
+        h1.standard-underline Tiny Trotters Pony Parties
+        h2 Miniature Horses for Hire
+        h5.standard-underline Serving #{citiesServed}
+      div.nav-right.nav-side
+        img.nav-flower(src="/images/single_flower_no_bg.png" alt="Home")
+        a(href='/index') Home
+        if isAuthenticated
+          form(action="/logout" method="POST")
+            button.submit-button Log Out
+        else
+          form(action="/login" method="GET")
+            button.submit-button Log In
+    div.page-container(class=bgClass)
       block content
     footer.sticky-footer
       p

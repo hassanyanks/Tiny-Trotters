@@ -12,7 +12,7 @@ export const services = asyncHandler(async(req, res, next) => {
     res.locals.citiesServed = cachedCitiesStr;
     res.locals.eventTypes = eventTypes;
     res.locals.accessories = accessories;
-    res.render("services");
+    res.render("services", { bgClass: 'bg-services' });
   } catch (error) {
     next(error);
   }

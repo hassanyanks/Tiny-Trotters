@@ -4,5 +4,6 @@ block content
     if pictures.length 
         div.resources-container 
             each picture in pictures
-                div.resource-container#gallery 
-                    img(src="/images/" + picture .image)
+                div.resource-container.gallery-frame
+                    div.gallery-div 
+                        img(src="/images/" + picture .image)

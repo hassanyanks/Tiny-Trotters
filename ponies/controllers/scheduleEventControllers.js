@@ -24,7 +24,7 @@ export const eventScheduleGet = async(req, res, next) => {
     res.locals.eventTypes = eventTypes;
     res.locals.ponies = ponies;
     res.locals.citiesServed = cachedCitiesStr;
-    res.render("schedule_event", { url:  '/schedule-event'} );
+    res.render("schedule_event", { url:  '/schedule-event', bgClass:  'bg-schedule-event' } );
   } catch (error) {
     next(error);
   }

@@ -9,3 +9,5 @@ block content
                     if pony.image.length && pony.image.length > 0
                         each picture in pony.image
                             img.img-our-ponies(src="/images/" + picture)
+                            button.submit-button
+                                a.more-pony-pix(href="/ponies?") See More
